@@ -567,3 +567,159 @@ body {
 .edit-row { display: flex; align-items: center; gap: 8px; width: 100%; flex-wrap: wrap; }
 .edit-input { width: 90px; padding: 6px 10px; }
 .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ===== Liquid glass UI (표현만 변경. 기능과 데이터 흐름은 그대로) ===== */
+.page {
+  position: relative;
+  isolation: isolate;
+}
+.page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(420px 300px at 18% 18%, rgba(212, 188, 143, 0.22), transparent 70%),
+    radial-gradient(460px 340px at 88% 12%, rgba(120, 150, 210, 0.20), transparent 70%),
+    radial-gradient(520px 380px at 70% 92%, rgba(190, 110, 150, 0.16), transparent 70%);
+  filter: blur(18px);
+}
+
+.panel {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.025) 55%, rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 28px;
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 30px 60px -30px rgba(0, 0, 0, 0.75);
+}
+
+.glass {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 60%, rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 24px;
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 20px 40px -24px rgba(0, 0, 0, 0.7);
+}
+
+.body-card {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 24px;
+  margin: 8px 0 28px;
+}
+.body-svg {
+  flex: 0 0 auto;
+  width: 170px;
+  height: auto;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.5));
+}
+.body-svg .bm-fill {
+  fill: url(#bm-organ);
+  stroke: rgba(255, 255, 255, 0.42);
+  stroke-width: 1;
+}
+.body-svg .bm-line {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.body-svg .bm-line.thin {
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1.1;
+}
+.body-svg .bm-hot-fill {
+  fill: url(#bm-hot);
+  stroke: rgba(255, 200, 205, 0.55);
+  stroke-width: 0.8;
+  transition: opacity 0.7s ease;
+}
+.body-svg .bm-hot-line {
+  fill: none;
+  stroke: #ff3347;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: opacity 0.7s ease;
+}
+.body-svg .bm-ctx {
+  pointer-events: none;
+}
+.body-legend {
+  flex: 1;
+  min-width: 0;
+}
+.body-title {
+  margin: 0 0 12px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.body-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.body-list li {
+  display: grid;
+  grid-template-columns: 90px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.body-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+.body-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff8a96, #ff3347);
+  box-shadow: 0 0 12px rgba(255, 51, 71, 0.6);
+}
+.body-pct {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.body-ok {
+  margin: 0;
+  color: var(--accent);
+  font-size: 14px;
+}
+.body-note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+@media (max-width: 560px) {
+  .body-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .body-svg {
+    width: 140px;
+    margin: 0 auto;
+  }
+  .body-legend {
+    width: 100%;
+  }
+}

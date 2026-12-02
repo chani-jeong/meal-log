@@ -27,6 +27,7 @@ import {
   lowCalorieWarning,
 } from './lib/goal.js';
 import UserBadge from './components/UserBadge.jsx';
+import BodyMap from './components/BodyMap.jsx';
 import './App.css';
 
 const EMPTY_VALUES = Object.fromEntries(NUTRIENT_KEYS.map((key) => [key, '']));
@@ -419,6 +420,8 @@ export default function App({ user = null, onLogout }) {
             </div>
           ) : (
             <>
+              <BodyMap percent={percent} />
+
               <DailySummary total={total} percent={percent} />
 
               {evaluation && (
