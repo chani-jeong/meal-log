@@ -9,6 +9,7 @@ import {
   onSnapshot,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc,
   where,
 } from 'firebase/firestore';
@@ -50,4 +51,22 @@ export function updateMealAmount(uid, item) {
 
 export function deleteMeal(uid, id) {
   return deleteDoc(mealDoc(uid, id));
+}
+
+// 목표 설정(목표 유형, 목표 칼로리)은 users/{uid}/settings/goal 에 저장합니다.
+function goalDoc(uid) {
+  return doc(db, 'users', uid, 'settings', 'goal');
+}
+
+// 저장된 목표를 실시간으로 받아 옵니다. 저장된 값이 없으면 null을 넘깁니다.
+export function subscribeGoal(uid, onChange, onError) {
+  return onSnapshot(
+    goalDoc(uid),
+    (snapshot) => onChange(snapshot.exists() ? snapshot.data() : null),
+    onError,
+  );
+}
+
+export function saveGoal(uid, { type, targetKcal }) {
+  return setDoc(goalDoc(uid), { type, targetKcal, updatedAt: serverTimestamp() });
 }
