@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import foods from './data/foods.json';
+import { useRef, useState } from 'react';import foods from './data/foods.json';
 import {
   DAILY_REFERENCE,
   NUTRIENT_KEYS,
@@ -17,6 +16,7 @@ import {
   changeAmount,
 } from './lib/mealLog.js';
 import { toDateKey, validateRecordDate, formatDateKey } from './lib/date.js';
+import { createDeleteCommand, createCommandHistory } from './lib/mealCommands.js';
 import { useMeals } from './hooks/useMeals.js';
 import { addMeal, updateMealAmount, deleteMeal } from './services/mealRepository.js';
 import {
@@ -99,6 +99,8 @@ export default function App({ user = null, onLogout }) {
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editAmount, setEditAmount] = useState('');
+    const historyRef = useRef(createCommandHistory());
+  const [undoLabel, setUndoLabel] = useState('');
 
   const todayKey = toDateKey();
   const [dateKey, setDateKey] = useState(todayKey);
@@ -218,14 +220,25 @@ export default function App({ user = null, onLogout }) {
       setError('인터넷 연결이 없어 삭제하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.');
       return;
     }
+    const command = createDeleteCommand({ deleteMeal, addMeal }, uid, item);
     try {
-      await deleteMeal(uid, item.id);
+      await historyRef.current.run(command);
+      setUndoLabel(command.label);
       setError('');
     } catch {
       setError(`"${item.name}"을(를) 삭제하지 못했습니다. 다시 시도해 주세요.`);
     }
   }
 
+  async function handleUndo() {
+    try {
+      await historyRef.current.undo();
+      setUndoLabel('');
+      setError('');
+    } catch {
+      setError('되돌리지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.');
+    }
+  }
   function startEdit(item) {
     setEditingId(item.id);
     setEditAmount(String(item.amount));
@@ -372,6 +385,14 @@ export default function App({ user = null, onLogout }) {
           </div>
 
           {message && <p className="hint">{message}</p>}
+                    {undoLabel && (
+            <p className="hint undo-bar">
+              {undoLabel} 완료
+              <button type="button" className="btn-undo" onClick={handleUndo}>
+                되돌리기
+              </button>
+            </p>
+          )}
           {error && <p role="alert" className="error">{error}</p>}
         </section>
 
