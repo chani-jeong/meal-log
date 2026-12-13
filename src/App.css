@@ -567,3 +567,15 @@ body {
 .edit-row { display: flex; align-items: center; gap: 8px; width: 100%; flex-wrap: wrap; }
 .edit-input { width: 90px; padding: 6px 10px; }
 .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* 삭제 되돌리기 (Command 패턴) */
+.undo-bar { display: flex; align-items: center; gap: 12px; }
+.btn-undo {
+  background: none;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font: inherit;
+  cursor: pointer;
+}
