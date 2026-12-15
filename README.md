@@ -3,7 +3,7 @@
 끼니별로 먹은 음식을 기록하고 열량·영양성분을 계산하며, 목표 대비 달성률과 장기별 영양 부담을 보여 주는 웹 서비스입니다.
 
 - 배포 주소 (JCloud): http://s.jedutools.io:21019
-- 시연 영상: (유튜브 링크)
+- 시연 영상: https://www.youtube.com/watch?v=IHPrSaIMYJc
 - 팀: 정찬이(chani-jeong), (한지원)(won-ji1)
 
 
