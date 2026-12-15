@@ -3,7 +3,6 @@ import foods from './data/foods.json';
 import {
   DAILY_REFERENCE,
   NUTRIENT_KEYS,
-  nutrientsForAmount,
   sumNutrients,
   percentOfDaily,
   validateAmount,
@@ -18,6 +17,7 @@ import {
 } from './lib/mealLog.js';
 import { toDateKey, validateRecordDate, formatDateKey } from './lib/date.js';
 import { createDeleteCommand, createCommandHistory } from './lib/mealCommands.js';
+import { createMealItem } from './lib/mealFactory.js';
 import { useMeals } from './hooks/useMeals.js';
 import {
   addMeal,
@@ -209,10 +209,7 @@ export default function App({ user = null, onLogout }) {
     const newItem = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
       date: dateKey,
-      mealType,
-      name: trimmedQuery,
-      amount,
-      nutrients: nutrientsForAmount(per100g, amount),
+      ...createMealItem({ food: { name: trimmedQuery, per100g }, amount, mealType }),
     };
     const result = addOrMergeItem(meal, newItem);
     if (result.error) {
