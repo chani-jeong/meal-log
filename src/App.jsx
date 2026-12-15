@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';import foods from './data/foods.json';
+import { useEffect, useRef, useState } from 'react';
+import foods from './data/foods.json';
 import {
   DAILY_REFERENCE,
   NUTRIENT_KEYS,
@@ -18,7 +19,13 @@ import {
 import { toDateKey, validateRecordDate, formatDateKey } from './lib/date.js';
 import { createDeleteCommand, createCommandHistory } from './lib/mealCommands.js';
 import { useMeals } from './hooks/useMeals.js';
-import { addMeal, updateMealAmount, deleteMeal } from './services/mealRepository.js';
+import {
+  addMeal,
+  updateMealAmount,
+  deleteMeal,
+  subscribeGoal,
+  saveGoal,
+} from './services/mealRepository.js';
 import {
   GOAL_OPTIONS,
   evaluateGoal,
@@ -27,6 +34,7 @@ import {
   lowCalorieWarning,
 } from './lib/goal.js';
 import UserBadge from './components/UserBadge.jsx';
+import BodyMap from './components/BodyMap.jsx';
 import './App.css';
 
 const EMPTY_VALUES = Object.fromEntries(NUTRIENT_KEYS.map((key) => [key, '']));
@@ -120,6 +128,38 @@ export default function App({ user = null, onLogout }) {
   const target = Number(targetInput);
   const evaluation = targetError ? null : evaluateGoal(goalType, total.kcal, target);
   const warning = targetError ? null : lowCalorieWarning(target);
+
+  // 로그인하면 저장된 목표를 불러옵니다.
+  useEffect(() => {
+    if (!uid) return undefined;
+    return subscribeGoal(
+      uid,
+      (data) => {
+        if (!data) return;
+        setGoalType(data.type);
+        setTargetInput(String(data.targetKcal));
+      },
+      () => setError('목표 설정을 불러오지 못했습니다. 네트워크를 확인해 주세요.'),
+    );
+  }, [uid]);
+
+  // 값이 올바를 때만 목표를 저장합니다.
+  function persistGoal(type, value) {
+    if (!uid || validateTargetKcal(value)) return;
+    saveGoal(uid, { type, targetKcal: Number(value) }).catch(() => {
+      setError('목표를 저장하지 못했습니다. 네트워크를 확인해 주세요.');
+    });
+  }
+
+  function handleGoalTypeChange(type) {
+    setGoalType(type);
+    persistGoal(type, targetInput);
+  }
+
+  function handleTargetChange(value) {
+    setTargetInput(value);
+    persistGoal(goalType, value);
+  }
 
   function handleQueryChange(value) {
     setQuery(value);
@@ -409,7 +449,7 @@ export default function App({ user = null, onLogout }) {
                 key={key}
                 type="button"
                 className={goalType === key ? 'active' : ''}
-                onClick={() => setGoalType(key)}
+                onClick={() => handleGoalTypeChange(key)}
               >
                 {label}
               </button>
@@ -421,7 +461,7 @@ export default function App({ user = null, onLogout }) {
               type="number"
               aria-label="목표 칼로리 (kcal)"
               value={targetInput}
-              onChange={(e) => setTargetInput(e.target.value)}
+              onChange={(e) => handleTargetChange(e.target.value)}
             />
             <span className="unit">kcal</span>
           </div>
@@ -440,6 +480,8 @@ export default function App({ user = null, onLogout }) {
             </div>
           ) : (
             <>
+              <BodyMap percent={percent} />
+
               <DailySummary total={total} percent={percent} />
 
               {evaluation && (
