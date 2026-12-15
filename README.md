@@ -4,7 +4,7 @@
 
 - 배포 주소 (JCloud): http://s.jedutools.io:21019
 - 시연 영상: (유튜브 링크)
-- 팀: 정찬이(chani-jeong), (선배 이름)(won-ji1)
+- 팀: 정찬이(chani-jeong), (한지원)(won-ji1)
 
 
 ## 테스트 계정
